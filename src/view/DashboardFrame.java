@@ -47,9 +47,8 @@ public class DashboardFrame extends JFrame {
 
                 contentPanel.add(new PaketPanel(), "Paket");
 
-                contentPanel.add(
-                                createPage("Halaman Pembayaran"),
-                                "Pembayaran");
+                // Halaman Pembayaran
+                contentPanel.add(new PembayaranPanel(), "Pembayaran");
 
                 contentPanel.add(
                                 createPage("Halaman Absensi"),
@@ -85,12 +84,10 @@ public class DashboardFrame extends JFrame {
                                 new LoginController(login);
                                 login.setVisible(true);
                         }
-
                 });
 
                 add(sidebar, BorderLayout.WEST);
                 add(contentPanel, BorderLayout.CENTER);
-
         }
 
         private JPanel createPage(String title) {

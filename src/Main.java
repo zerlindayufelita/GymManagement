@@ -9,7 +9,7 @@ public class Main {
 
             LoginFrame login = new LoginFrame();
             LoginController controller = new LoginController(login);
-            login.setVisible(true);
+            login.setVisible(true);     
         });
     }
 }
