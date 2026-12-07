@@ -15,7 +15,7 @@ public class Member {
 
     // Constructor dengan parameter
     public Member(int idMember, String nama, String jenisKelamin,
-                  String noTelepon, String alamat, String tanggalDaftar) {
+            String noTelepon, String alamat, String tanggalDaftar) {
         this.idMember = idMember;
         this.nama = nama;
         this.jenisKelamin = jenisKelamin;
@@ -71,5 +71,10 @@ public class Member {
 
     public void setTanggalDaftar(String tanggalDaftar) {
         this.tanggalDaftar = tanggalDaftar;
+    }
+
+    @Override
+    public String toString() {
+        return nama;
     }
 }

@@ -50,9 +50,7 @@ public class DashboardFrame extends JFrame {
                 // Halaman Pembayaran
                 contentPanel.add(new PembayaranPanel(), "Pembayaran");
 
-                contentPanel.add(
-                                createPage("Halaman Absensi"),
-                                "Absensi");
+                contentPanel.add(new AbsensiPanel(), "Absensi");
 
                 // Menu actions
                 dashboardButton.addActionListener(
