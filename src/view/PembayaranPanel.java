@@ -32,6 +32,11 @@ public class PembayaranPanel extends JPanel {
     private JComboBox<String> cmbMetode;
     private JComboBox<String> cmbStatus;
 
+    public void refreshData() {
+        muatPilihan();
+        tampilkanData();
+    }
+
     public PembayaranPanel() {
 
         pembayaranDAO = new PembayaranDAO();
@@ -173,7 +178,7 @@ public class PembayaranPanel extends JPanel {
         btnTambah.addActionListener(e -> tambahData());
         btnUbah.addActionListener(e -> ubahData());
         btnHapus.addActionListener(e -> hapusData());
-        btnRefresh.addActionListener(e -> tampilkanData());
+        btnRefresh.addActionListener(e -> refreshData());
         btnBersih.addActionListener(e -> bersihkanForm());
 
         tabelPembayaran.getSelectionModel()
@@ -222,8 +227,7 @@ public class PembayaranPanel extends JPanel {
     // HARGA OTOMATIS MENGIKUTI PAKET
     private void isiHargaPaket() {
 
-        GymPackage paket =
-                (GymPackage) cmbPaket.getSelectedItem();
+        GymPackage paket = (GymPackage) cmbPaket.getSelectedItem();
 
         if (paket != null) {
             txtJumlah.setText(
@@ -238,8 +242,7 @@ public class PembayaranPanel extends JPanel {
 
         modelTabel.setRowCount(0);
 
-        List<Pembayaran> data =
-                pembayaranDAO.getAllPembayaran();
+        List<Pembayaran> data = pembayaranDAO.getAllPembayaran();
 
         for (Pembayaran p : data) {
             modelTabel.addRow(new Object[] {
@@ -257,34 +260,25 @@ public class PembayaranPanel extends JPanel {
     // MENGAMBIL INPUT FORM
     private Pembayaran ambilInput(int id) {
 
-        Member member =
-                (Member) cmbMember.getSelectedItem();
-
-        GymPackage paket =
-                (GymPackage) cmbPaket.getSelectedItem();
+        Member member = (Member) cmbMember.getSelectedItem();
+        GymPackage paket = (GymPackage) cmbPaket.getSelectedItem();
 
         if (member == null || paket == null) {
-            throw new IllegalArgumentException();
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Pilih member dan paket terlebih dahulu!");
+            return null;
         }
 
-        int idMember = member.getIdMember();
-        int idPaket = paket.getIdPaket();
-
-        Date tanggal = Date.valueOf(
-                txtTanggal.getText());
-
+        Date tanggal = Date.valueOf(txtTanggal.getText());
         double jumlah = paket.getHarga();
-
-        String metode =
-                cmbMetode.getSelectedItem().toString();
-
-        String status =
-                cmbStatus.getSelectedItem().toString();
+        String metode = cmbMetode.getSelectedItem().toString();
+        String status = cmbStatus.getSelectedItem().toString();
 
         return new Pembayaran(
                 id,
-                idMember,
-                idPaket,
+                member.getIdMember(),
+                paket.getIdPaket(),
                 tanggal,
                 jumlah,
                 metode,
@@ -296,30 +290,24 @@ public class PembayaranPanel extends JPanel {
 
         try {
             Pembayaran p = ambilInput(0);
+            if (p == null) {
+                return; // pesan sudah ditampilkan di ambilInput
+            }
 
             if (pembayaranDAO.tambahPembayaran(p)) {
-
                 JOptionPane.showMessageDialog(
                         this,
                         "Pembayaran berhasil ditambahkan!");
-
                 tampilkanData();
                 bersihkanForm();
-
             } else {
                 JOptionPane.showMessageDialog(
                         this,
                         "Gagal menambahkan pembayaran!");
             }
 
-        } catch (IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Pilih member dan paket terlebih dahulu!");
-
         } catch (Exception e) {
             e.printStackTrace();
-
             JOptionPane.showMessageDialog(
                     this,
                     "Terjadi kesalahan saat menambahkan pembayaran!");

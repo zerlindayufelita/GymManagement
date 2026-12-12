@@ -1,3 +1,4 @@
+
 package model;
 
 import java.sql.Date;
@@ -6,15 +7,20 @@ import java.sql.Time;
 public class Absensi {
 
     private int idAbsensi;
-    private int idMember;
+    private int idMemberPaket;
+    private String namaMember;
+    private String namaPaket;
     private Date tanggalAbsensi;
     private Time jamMasuk;
 
-    public Absensi(int idAbsensi, int idMember,
-                   Date tanggalAbsensi, Time jamMasuk) {
+    public Absensi(int idAbsensi, int idMemberPaket,
+            String namaMember, String namaPaket,
+            Date tanggalAbsensi, Time jamMasuk) {
 
         this.idAbsensi = idAbsensi;
-        this.idMember = idMember;
+        this.idMemberPaket = idMemberPaket;
+        this.namaMember = namaMember;
+        this.namaPaket = namaPaket;
         this.tanggalAbsensi = tanggalAbsensi;
         this.jamMasuk = jamMasuk;
     }
@@ -23,32 +29,23 @@ public class Absensi {
         return idAbsensi;
     }
 
-    public void setIdAbsensi(int idAbsensi) {
-        this.idAbsensi = idAbsensi;
+    public int getIdMemberPaket() {
+        return idMemberPaket;
     }
 
-    public int getIdMember() {
-        return idMember;
+    public String getNamaMember() {
+        return namaMember;
     }
 
-    public void setIdMember(int idMember) {
-        this.idMember = idMember;
+    public String getNamaPaket() {
+        return namaPaket;
     }
 
     public Date getTanggalAbsensi() {
         return tanggalAbsensi;
     }
 
-    public void setTanggalAbsensi(Date tanggalAbsensi) {
-        this.tanggalAbsensi = tanggalAbsensi;
-    }
-
     public Time getJamMasuk() {
         return jamMasuk;
     }
-
-    public void setJamMasuk(Time jamMasuk) {
-        this.jamMasuk = jamMasuk;
-    }
-
 }

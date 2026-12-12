@@ -1,84 +1,154 @@
-package dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
+package dao;
 
 import database.DBConnection;
 import model.Absensi;
+import model.MembershipOption;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AbsensiDAO {
-    public List<Absensi> getAllAbsensi() throws SQLException {
 
-        List<Absensi> listAbsensi = new ArrayList<>();
+    private Connection getConnection() throws SQLException {
+        return DBConnection.getConnection();
+    }
 
-        String sql = "SELECT * FROM absensi";
+    // MENGAMBIL MEMBERSHIP YANG MASIH AKTIF
+    public List<MembershipOption> getMembershipAktif() {
 
-        try (Connection conn = DBConnection.getConnection();
+        List<MembershipOption> list = new ArrayList<>();
+
+        String sql = "SELECT mp.id_member_paket, m.nama, "
+                + "pg.nama_paket, mp.tanggal_mulai, "
+                + "mp.tanggal_berakhir "
+                + "FROM member_paket mp "
+                + "JOIN pembayaran p "
+                + "ON mp.id_pembayaran = p.id_pembayaran "
+                + "JOIN member m "
+                + "ON p.id_member = m.id_member "
+                + "JOIN paket_gym pg "
+                + "ON p.id_paket = pg.id_paket "
+                + "WHERE p.status_pembayaran = 'Lunas' "
+                + "AND CURRENT_DATE BETWEEN "
+                + "mp.tanggal_mulai AND mp.tanggal_berakhir "
+                + "ORDER BY m.nama";
+
+        try (Connection conn = getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql);
                 ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-
-                Absensi absensi = new Absensi(
-                        rs.getInt("id_absensi"),
-                        rs.getInt("id_member"),
-                        rs.getDate("tanggal_absensi"),
-                        rs.getTime("jam_masuk"));
-
-                listAbsensi.add(absensi);
+                list.add(new MembershipOption(
+                        rs.getInt("id_member_paket"),
+                        rs.getString("nama"),
+                        rs.getString("nama_paket"),
+                        rs.getDate("tanggal_mulai"),
+                        rs.getDate("tanggal_berakhir")));
             }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
 
-        return listAbsensi;
+        return list;
     }
 
-    public boolean insertAbsensi(Absensi absensi) throws SQLException {
+    // MENAMPILKAN RIWAYAT ABSENSI
+    public List<Absensi> getAllAbsensi() {
 
-        String sql = "INSERT INTO absensi "
-                + "(id_member, tanggal_absensi, jam_masuk) "
-                + "VALUES (?, ?, ?)";
+        List<Absensi> list = new ArrayList<>();
 
-        try (Connection conn = DBConnection.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+        String sql = "SELECT a.id_absensi, a.id_member_paket, "
+                + "m.nama, pg.nama_paket, "
+                + "a.tanggal_absensi, a.jam_masuk "
+                + "FROM absensi a "
+                + "JOIN member_paket mp "
+                + "ON a.id_member_paket = mp.id_member_paket "
+                + "JOIN pembayaran p "
+                + "ON mp.id_pembayaran = p.id_pembayaran "
+                + "JOIN member m "
+                + "ON p.id_member = m.id_member "
+                + "JOIN paket_gym pg "
+                + "ON p.id_paket = pg.id_paket "
+                + "ORDER BY a.id_absensi DESC";
 
-            ps.setInt(1, absensi.getIdMember());
-            ps.setDate(2, absensi.getTanggalAbsensi());
-            ps.setTime(3, absensi.getJamMasuk());
+        try (Connection conn = getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
 
-            return ps.executeUpdate() > 0;
+            while (rs.next()) {
+                list.add(new Absensi(
+                        rs.getInt("id_absensi"),
+                        rs.getInt("id_member_paket"),
+                        rs.getString("nama"),
+                        rs.getString("nama_paket"),
+                        rs.getDate("tanggal_absensi"),
+                        rs.getTime("jam_masuk")));
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
+    // CHECK-IN MEMBER
+    public boolean insertAbsensi(int idMemberPaket) {
+
+        String cekSql = "SELECT id_member_paket "
+                + "FROM member_paket "
+                + "WHERE id_member_paket = ? "
+                + "AND CURRENT_DATE BETWEEN "
+                + "tanggal_mulai AND tanggal_berakhir";
+
+        String insertSql = "INSERT INTO absensi "
+                + "(id_member_paket, tanggal_absensi, jam_masuk) "
+                + "VALUES (?, CURRENT_DATE, CURRENT_TIME)";
+
+        try (Connection conn = getConnection()) {
+
+            // Periksa apakah membership masih aktif
+            try (PreparedStatement cek = conn.prepareStatement(cekSql)) {
+
+                cek.setInt(1, idMemberPaket);
+
+                try (ResultSet rs = cek.executeQuery()) {
+                    if (!rs.next()) {
+                        return false;
+                    }
+                }
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
+
+                ps.setInt(1, idMemberPaket);
+                return ps.executeUpdate() > 0;
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
         }
     }
 
-    public boolean updateAbsensi(Absensi absensi) throws SQLException {
-        String sql = "UPDATE absensi SET "
-                + "id_member = ?, "
-                + "tanggal_absensi = ?, "
-                + "jam_masuk = ? "
-                + "WHERE id_absensi = ?";
+    // HAPUS ABSENSI
+    public boolean deleteAbsensi(int idAbsensi) {
 
-        try (Connection conn = DBConnection.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, absensi.getIdMember());
-            ps.setDate(2, absensi.getTanggalAbsensi());
-            ps.setTime(3, absensi.getJamMasuk());
-            ps.setInt(4, absensi.getIdAbsensi());
-
-            return ps.executeUpdate() > 0;
-        }
-    }
-
-    public boolean deleteAbsensi(int idAbsensi) throws SQLException {
         String sql = "DELETE FROM absensi WHERE id_absensi = ?";
 
-        try (Connection conn = DBConnection.getConnection();
+        try (Connection conn = getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setInt(1, idAbsensi);
+
             return ps.executeUpdate() > 0;
 
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
         }
     }
 }

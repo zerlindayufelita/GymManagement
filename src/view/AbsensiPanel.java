@@ -1,80 +1,91 @@
+
 package view;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-
 import java.util.List;
-import model.Member;
+
 import model.Absensi;
+import model.MembershipOption;
 import controller.AbsensiController;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.sql.Date;
-import java.sql.Time;
 
 public class AbsensiPanel extends JPanel {
 
-    // Komponen form
-    private JComboBox<Member> cmbMember;
+    private JComboBox<MembershipOption> cmbMembership;
 
-    // Komponen tabel
     private JTable tableAbsensi;
     private DefaultTableModel tableModel;
 
-    // Tombol
-    private JButton btnTambah;
-    private JButton btnEdit;
+    private JButton btnCheckIn;
     private JButton btnHapus;
 
-    // Controller
     private AbsensiController absensiController;
 
     public AbsensiPanel() {
+
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         absensiController = new AbsensiController(this);
 
         initComponents();
-        absensiController.getAllMember();
-        absensiController.getAllAbsensi();
-        btnEdit.addActionListener(e -> editAbsensi());
-        btnHapus.addActionListener(e -> hapusAbsensi());
 
+        absensiController.getMembershipAktif();
+        absensiController.getAllAbsensi();
+
+    }
+
+    // REFRESH DATA ABSENSI
+    public void refreshData() {
+        absensiController.getMembershipAktif();
+        absensiController.getAllAbsensi();
     }
 
     private void initComponents() {
 
-        // Judul halaman
+        // JUDUL
         JLabel lblJudul = new JLabel("Data Absensi Member");
         lblJudul.setFont(new Font("Arial", Font.BOLD, 22));
 
-        // Panel judul
-        JPanel panelJudul = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel panelJudul = new JPanel(
+                new FlowLayout(FlowLayout.LEFT));
+
         panelJudul.add(lblJudul);
 
         add(panelJudul, BorderLayout.NORTH);
 
-        // Panel form
-        JPanel panelForm = new JPanel(new GridLayout(3, 2, 10, 10));
+        // FORM MEMBERSHIP
+        JPanel panelForm = new JPanel();
+        panelForm.setLayout(
+                new BoxLayout(panelForm, BoxLayout.Y_AXIS));
 
-        cmbMember = new JComboBox<>();
+        JLabel lblMembership = new JLabel("Pilih Membership Aktif");
 
-        // Komponen form
-        panelForm.add(new JLabel("Nama Member"));
-        panelForm.add(cmbMember);
+        cmbMembership = new JComboBox<>();
+        cmbMembership.setPreferredSize(new Dimension(280, 30));
+        cmbMembership.setMaximumSize(new Dimension(280, 30));
 
-        // Bungkus form agar ukurannya tidak ikut meregang
-        JPanel panelFormWrapper = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        btnCheckIn = new JButton("Check-in");
+
+        panelForm.add(lblMembership);
+        panelForm.add(Box.createVerticalStrut(8));
+        panelForm.add(cmbMembership);
+        panelForm.add(Box.createVerticalStrut(10));
+        panelForm.add(btnCheckIn);
+
+        JPanel panelFormWrapper = new JPanel(
+                new FlowLayout(FlowLayout.LEFT));
+
         panelFormWrapper.add(panelForm);
 
         add(panelFormWrapper, BorderLayout.WEST);
 
-        // Model tabel
+        // TABEL ABSENSI
         String[] kolom = {
                 "ID Absensi",
-                "ID Member",
+                "Nama Member",
+                "Nama Paket",
                 "Tanggal Absensi",
                 "Jam Masuk"
         };
@@ -86,35 +97,39 @@ public class AbsensiPanel extends JPanel {
             }
         };
 
-        // Tabel
         tableAbsensi = new JTable(tableModel);
+
         JScrollPane scrollPane = new JScrollPane(tableAbsensi);
 
         add(scrollPane, BorderLayout.CENTER);
 
-        // Panel tombol
-        JPanel panelTombol = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        // TOMBOL
+        JPanel panelTombol = new JPanel(
+                new FlowLayout(FlowLayout.LEFT));
 
-        btnTambah = new JButton("Tambah");
-        btnEdit = new JButton("Edit");
         btnHapus = new JButton("Hapus");
 
-        panelTombol.add(btnTambah);
-        panelTombol.add(btnEdit);
         panelTombol.add(btnHapus);
 
         add(panelTombol, BorderLayout.SOUTH);
-        btnTambah.addActionListener(e -> tambahAbsensi());
+
+        // EVENT
+        btnCheckIn.addActionListener(e -> checkIn());
+        btnHapus.addActionListener(e -> hapusAbsensi());
     }
 
-    public void displayMember(List<Member> listMember) {
-        cmbMember.removeAllItems();
+    // MENAMPILKAN MEMBERSHIP AKTIF
+    public void displayMembership(
+            List<MembershipOption> listMembership) {
 
-        for (Member member : listMember) {
-            cmbMember.addItem(member);
+        cmbMembership.removeAllItems();
+
+        for (MembershipOption membership : listMembership) {
+            cmbMembership.addItem(membership);
         }
     }
 
+    // MENAMPILKAN RIWAYAT ABSENSI
     public void displayAbsensi(List<Absensi> listAbsensi) {
 
         tableModel.setRowCount(0);
@@ -123,7 +138,8 @@ public class AbsensiPanel extends JPanel {
 
             Object[] row = {
                     absensi.getIdAbsensi(),
-                    absensi.getIdMember(),
+                    absensi.getNamaMember(),
+                    absensi.getNamaPaket(),
                     absensi.getTanggalAbsensi(),
                     absensi.getJamMasuk()
             };
@@ -132,64 +148,37 @@ public class AbsensiPanel extends JPanel {
         }
     }
 
-    private void tambahAbsensi() {
-        Member member = (Member) cmbMember.getSelectedItem();
+    // CHECK-IN MEMBER
+    private void checkIn() {
 
-        if (member == null) {
-            JOptionPane.showMessageDialog(this, "Pilih member terlebih dahulu!");
-            return;
-        }
+        MembershipOption membership = (MembershipOption) cmbMembership.getSelectedItem();
 
-        Date tanggal = Date.valueOf(LocalDate.now());
-        Time jamMasuk = Time.valueOf(LocalTime.now());
-
-        Absensi absensi = new Absensi(
-                0,
-                member.getIdMember(),
-                tanggal,
-                jamMasuk);
-
-        absensiController.insertAbsensi(absensi);
-    }
-
-    private void editAbsensi() {
-
-        int selectedRow = tableAbsensi.getSelectedRow();
-
-        if (selectedRow == -1) {
+        if (membership == null) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Pilih data absensi yang ingin diedit!");
+                    "Tidak ada membership aktif yang tersedia!");
+
             return;
         }
 
-        Member member = (Member) cmbMember.getSelectedItem();
+        int konfirmasi = JOptionPane.showConfirmDialog(
+                this,
+                "Check-in sebagai "
+                        + membership.getNamaMember()
+                        + " dengan paket "
+                        + membership.getNamaPaket()
+                        + "?",
+                "Konfirmasi Check-in",
+                JOptionPane.YES_NO_OPTION);
 
-        if (member == null) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Pilih member terlebih dahulu!");
-            return;
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+
+            absensiController.insertAbsensi(
+                    membership.getIdMemberPaket());
         }
-
-        int idAbsensi = Integer.parseInt(
-                tableModel.getValueAt(selectedRow, 0).toString());
-
-        Date tanggal = Date.valueOf(
-                tableModel.getValueAt(selectedRow, 2).toString());
-
-        Time jamMasuk = Time.valueOf(
-                tableModel.getValueAt(selectedRow, 3).toString());
-
-        Absensi absensi = new Absensi(
-                idAbsensi,
-                member.getIdMember(),
-                tanggal,
-                jamMasuk);
-
-        absensiController.updateAbsensi(absensi);
     }
 
+    // HAPUS ABSENSI
     private void hapusAbsensi() {
 
         int selectedRow = tableAbsensi.getSelectedRow();
@@ -198,6 +187,7 @@ public class AbsensiPanel extends JPanel {
             JOptionPane.showMessageDialog(
                     this,
                     "Pilih data absensi yang ingin dihapus!");
+
             return;
         }
 
@@ -215,4 +205,5 @@ public class AbsensiPanel extends JPanel {
             absensiController.deleteAbsensi(idAbsensi);
         }
     }
+
 }

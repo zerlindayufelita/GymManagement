@@ -1,125 +1,74 @@
+
 package controller;
 
-import java.sql.SQLException;
 import java.util.List;
-
 import javax.swing.JOptionPane;
 
 import dao.AbsensiDAO;
 import model.Absensi;
+import model.MembershipOption;
 import view.AbsensiPanel;
-import dao.MemberDAO;
-import model.Member;
 
 public class AbsensiController {
 
     private AbsensiDAO absensiDAO;
     private AbsensiPanel absensiPanel;
-    private MemberDAO memberDAO;
 
     public AbsensiController(AbsensiPanel absensiPanel) {
         this.absensiDAO = new AbsensiDAO();
-        this.memberDAO = new MemberDAO();
         this.absensiPanel = absensiPanel;
     }
 
+    // MENAMPILKAN MEMBERSHIP AKTIF
+    public void getMembershipAktif() {
+        List<MembershipOption> list = absensiDAO.getMembershipAktif();
+
+        absensiPanel.displayMembership(list);
+    }
+
+    // MENAMPILKAN RIWAYAT ABSENSI
     public void getAllAbsensi() {
-        try {
-            List<Absensi> listAbsensi = absensiDAO.getAllAbsensi();
+        List<Absensi> listAbsensi = absensiDAO.getAllAbsensi();
 
-            absensiPanel.displayAbsensi(listAbsensi);
-
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    absensiPanel,
-                    "Gagal memuat data absensi: " + e.getMessage());
-        }
+        absensiPanel.displayAbsensi(listAbsensi);
     }
 
-    public void insertAbsensi(Absensi absensi) {
-        try {
-            boolean berhasil = absensiDAO.insertAbsensi(absensi);
+    // CHECK-IN
+    public void insertAbsensi(int idMemberPaket) {
 
-            if (berhasil) {
-                JOptionPane.showMessageDialog(
-                        absensiPanel,
-                        "Data absensi berhasil ditambahkan!");
+        boolean berhasil = absensiDAO.insertAbsensi(idMemberPaket);
 
-                getAllAbsensi();
-            }
-
-        } catch (SQLException e) {
+        if (berhasil) {
             JOptionPane.showMessageDialog(
                     absensiPanel,
-                    "Gagal menambahkan absensi: " + e.getMessage());
-        }
-    }
+                    "Check-in berhasil! Selamat berlatih.");
 
-    public void updateAbsensi(Absensi absensi) {
-        try {
-            boolean berhasil = absensiDAO.updateAbsensi(absensi);
-            if (berhasil) {
-                JOptionPane.showMessageDialog(
-                        absensiPanel,
-                        "Data absensi berhasil diperbarui!");
-
-                getAllAbsensi();
-            }
-        } catch (SQLException e) {
+            getAllAbsensi();
+        } else {
             JOptionPane.showMessageDialog(
                     absensiPanel,
-                    "Gagal memperbarui absensi: " + e.getMessage());
+                    "Check-in gagal! Membership tidak aktif "
+                            + "atau terjadi kesalahan.");
         }
+
+        getMembershipAktif();
     }
 
-    public void updateAbsensi(Absensi absensi) {
-        try {
-            boolean berhasil = absensiDAO.updateAbsensi(absensi);
-
-            if (berhasil) {
-                JOptionPane.showMessageDialog(
-                        absensiPanel,
-                        "Data absensi berhasil diperbarui!");
-
-                getAllAbsensi();
-            }
-
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    absensiPanel,
-                    "Gagal memperbarui absensi: " + e.getMessage());
-        }
-    }
-
+    // HAPUS ABSENSI
     public void deleteAbsensi(int idAbsensi) {
-        try {
-            boolean berhasil = absensiDAO.deleteAbsensi(idAbsensi);
 
-            if (berhasil) {
-                JOptionPane.showMessageDialog(
-                        absensiPanel,
-                        "Data absensi berhasil dihapus!");
+        boolean berhasil = absensiDAO.deleteAbsensi(idAbsensi);
 
-                getAllAbsensi();
-            }
-
-        } catch (SQLException e) {
+        if (berhasil) {
             JOptionPane.showMessageDialog(
                     absensiPanel,
-                    "Gagal menghapus absensi: " + e.getMessage());
-        }
-    }
+                    "Data absensi berhasil dihapus!");
 
-    public void getAllMember() {
-        try {
-            List<Member> listMember = memberDAO.getAllMember();
-
-            absensiPanel.displayMember(listMember);
-
-        } catch (SQLException e) {
+            getAllAbsensi();
+        } else {
             JOptionPane.showMessageDialog(
                     absensiPanel,
-                    "Gagal memuat data member: " + e.getMessage());
+                    "Gagal menghapus data absensi!");
         }
     }
 }

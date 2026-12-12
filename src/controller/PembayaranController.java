@@ -28,4 +28,6 @@ public class PembayaranController {
     public boolean hapusPembayaran(int idPembayaran) {
         return pembayaranDAO.hapusPembayaran(idPembayaran);
     }
+
+    public boolean refreshData
 }
