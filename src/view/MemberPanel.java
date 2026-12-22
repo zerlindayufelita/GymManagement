@@ -22,7 +22,8 @@ public class MemberPanel extends JPanel {
 
     private JButton btnTambah;
     private JButton btnEdit;
-    private JButton btnHapus;
+    private JButton btnNonaktifkan;
+    private JButton btnAktifkan;
     private JButton btnClear;
 
     private MemberController memberController;
@@ -76,12 +77,14 @@ public class MemberPanel extends JPanel {
 
         btnTambah = new JButton("Tambah");
         btnEdit = new JButton("Edit");
-        btnHapus = new JButton("Hapus");
+        btnNonaktifkan = new JButton("Nonaktifkan");
+        btnAktifkan = new JButton("Aktifkan");
         btnClear = new JButton("Clear");
 
         panelTombol.add(btnTambah);
         panelTombol.add(btnEdit);
-        panelTombol.add(btnHapus);
+        panelTombol.add(btnNonaktifkan);
+        panelTombol.add(btnAktifkan);
         panelTombol.add(btnClear);
 
         panelUtama.add(panelTombol);
@@ -93,7 +96,8 @@ public class MemberPanel extends JPanel {
                 "Jenis Kelamin",
                 "No Telepon",
                 "Alamat",
-                "Tanggal Daftar"
+                "Tanggal Daftar",
+                "Status"
         };
 
         tableModel = new DefaultTableModel(kolom, 0) {
@@ -121,7 +125,9 @@ public class MemberPanel extends JPanel {
 
         btnEdit.addActionListener(e -> editMember());
 
-        btnHapus.addActionListener(e -> hapusMember());
+        btnNonaktifkan.addActionListener(e -> nonaktifkanMember());
+
+        btnAktifkan.addActionListener(e -> aktifkanMember());
 
         btnClear.addActionListener(e -> clearForm());
 
@@ -168,43 +174,29 @@ public class MemberPanel extends JPanel {
             return;
         }
 
-        int idMember = Integer.parseInt(
-                tableModel.getValueAt(selectedRow, 0).toString());
+        if (txtNama.getText().trim().isEmpty()
+                || txtNoTelepon.getText().trim().isEmpty()
+                || txtAlamat.getText().trim().isEmpty()) {
 
-        Member member = new Member(
-                idMember,
-                txtNama.getText(),
-                cmbJenisKelamin.getSelectedItem().toString(),
-                txtNoTelepon.getText(),
-                txtAlamat.getText(),
-                LocalDate.now().toString());
-
-        memberController.editMember(member);
-    }
-
-    // Hapus member
-    private void hapusMember() {
-
-        int selectedRow = tableMember.getSelectedRow();
-
-        if (selectedRow == -1) {
-            showMessage("Pilih data member yang ingin dihapus!");
+            showMessage("Semua data harus diisi!");
             return;
         }
 
-        int confirm = JOptionPane.showConfirmDialog(
-                this,
-                "Yakin ingin menghapus member ini?",
-                "Konfirmasi",
-                JOptionPane.YES_NO_OPTION);
+        int idMember = Integer.parseInt(
+                tableModel.getValueAt(selectedRow, 0).toString());
 
-        if (confirm == JOptionPane.YES_OPTION) {
+        // Ambil tanggal daftar asli dari tabel, bukan tanggal hari ini
+        String tanggalDaftar = tableModel.getValueAt(selectedRow, 5).toString();
 
-            int idMember = Integer.parseInt(
-                    tableModel.getValueAt(selectedRow, 0).toString());
+        Member member = new Member(
+                idMember,
+                txtNama.getText().trim(),
+                cmbJenisKelamin.getSelectedItem().toString(),
+                txtNoTelepon.getText().trim(),
+                txtAlamat.getText().trim(),
+                tanggalDaftar);
 
-            memberController.removeMember(idMember);
-        }
+        memberController.editMember(member);
     }
 
     // Memilih data dari tabel
@@ -241,7 +233,8 @@ public class MemberPanel extends JPanel {
                     member.getJenisKelamin(),
                     member.getNoTelepon(),
                     member.getAlamat(),
-                    member.getTanggalDaftar()
+                    member.getTanggalDaftar(),
+                    member.getStatus()
             };
 
             tableModel.addRow(row);
@@ -257,6 +250,59 @@ public class MemberPanel extends JPanel {
         txtAlamat.setText("");
 
         tableMember.clearSelection();
+    }
+
+    // Nonaktifkan member
+    private void nonaktifkanMember() {
+
+        int selectedRow = tableMember.getSelectedRow();
+
+        if (selectedRow == -1) {
+            showMessage("Pilih member yang ingin dinonaktifkan!");
+            return;
+        }
+
+        String status = tableModel.getValueAt(selectedRow, 6).toString();
+        if (status.equals("Nonaktif")) {
+            showMessage("Member ini sudah nonaktif.");
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Yakin ingin menonaktifkan member ini?\n"
+                        + "Riwayat pembayaran dan absensinya tetap tersimpan.",
+                "Konfirmasi",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            int idMember = Integer.parseInt(
+                    tableModel.getValueAt(selectedRow, 0).toString());
+
+            memberController.deactivateMember(idMember);
+        }
+    }
+
+    // Aktifkan kembali member
+    private void aktifkanMember() {
+
+        int selectedRow = tableMember.getSelectedRow();
+
+        if (selectedRow == -1) {
+            showMessage("Pilih member yang ingin diaktifkan!");
+            return;
+        }
+
+        String status = tableModel.getValueAt(selectedRow, 6).toString();
+        if (status.equals("Aktif")) {
+            showMessage("Member ini sudah aktif.");
+            return;
+        }
+
+        int idMember = Integer.parseInt(
+                tableModel.getValueAt(selectedRow, 0).toString());
+
+        memberController.activateMember(idMember);
     }
 
     // Menampilkan pesan

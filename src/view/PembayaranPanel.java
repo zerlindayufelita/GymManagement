@@ -201,7 +201,7 @@ public class PembayaranPanel extends JPanel {
             cmbMember.removeAllItems();
             cmbPaket.removeAllItems();
 
-            List<Member> listMember = memberDAO.getAllMember();
+            List<Member> listMember = memberDAO.getMemberAktif();
 
             for (Member m : listMember) {
                 cmbMember.addItem(m);

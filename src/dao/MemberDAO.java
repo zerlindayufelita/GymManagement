@@ -12,34 +12,6 @@ import model.Member;
 
 public class MemberDAO {
 
-    // READ: Menampilkan semua data member
-    public List<Member> getAllMember() throws SQLException {
-
-        List<Member> listMember = new ArrayList<>();
-
-        String sql = "SELECT * FROM member";
-
-        try (Connection conn = DBConnection.getConnection();
-                PreparedStatement stmt = conn.prepareStatement(sql);
-                ResultSet rs = stmt.executeQuery()) {
-
-            while (rs.next()) {
-
-                Member member = new Member(
-                        rs.getInt("id_member"),
-                        rs.getString("nama"),
-                        rs.getString("jenis_kelamin"),
-                        rs.getString("no_telepon"),
-                        rs.getString("alamat"),
-                        rs.getString("tanggal_daftar"));
-
-                listMember.add(member);
-            }
-        }
-
-        return listMember;
-    }
-
     // CREATE: Menambahkan member baru
     public boolean insertMember(Member member) throws SQLException {
 
@@ -83,16 +55,67 @@ public class MemberDAO {
         }
     }
 
-    // DELETE: Menghapus data member
-    public boolean deleteMember(int idMember) throws SQLException {
+    // Helper: ubah satu baris hasil query menjadi objek Member
+    private Member mapMember(ResultSet rs) throws SQLException {
+        Member member = new Member(
+                rs.getInt("id_member"),
+                rs.getString("nama"),
+                rs.getString("jenis_kelamin"),
+                rs.getString("no_telepon"),
+                rs.getString("alamat"),
+                rs.getString("tanggal_daftar"));
+        member.setStatus(rs.getString("status"));
+        return member;
+    }
 
-        String sql = "DELETE FROM member WHERE id_member = ?";
+    // READ: semua member (Aktif dan Nonaktif), untuk halaman Member
+    public List<Member> getAllMember() throws SQLException {
+
+        List<Member> listMember = new ArrayList<>();
+        String sql = "SELECT * FROM member";
 
         try (Connection conn = DBConnection.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql);
+                ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                listMember.add(mapMember(rs));
+            }
+        }
+        return listMember;
+    }
+
+    // READ: hanya member Aktif, untuk dropdown Pembayaran
+    public List<Member> getMemberAktif() throws SQLException {
+
+        List<Member> listMember = new ArrayList<>();
+        String sql = "SELECT * FROM member WHERE status = 'Aktif'";
+
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql);
+                ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                listMember.add(mapMember(rs));
+            }
+        }
+        return listMember;
+    }
+
+    public boolean nonaktifkanMember(int idMember) throws SQLException {
+        String sql = "UPDATE member SET status = 'Nonaktif' WHERE id_member = ?";
+        try (Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setInt(1, idMember);
+            return stmt.executeUpdate() > 0;
+        }
+    }
 
+    public boolean aktifkanMember(int idMember) throws SQLException {
+        String sql = "UPDATE member SET status = 'Aktif' WHERE id_member = ?";
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idMember);
             return stmt.executeUpdate() > 0;
         }
     }

@@ -68,22 +68,41 @@ public class MemberController {
         }
     }
 
-    // Menghapus member
-    public void removeMember(int idMember) {
+    // Menonaktifkan member (soft delete)
+    public void deactivateMember(int idMember) {
         try {
-            boolean success = memberDAO.deleteMember(idMember);
+            boolean success = memberDAO.nonaktifkanMember(idMember);
 
             if (success) {
-                memberPanel.showMessage("Member berhasil dihapus!");
+                memberPanel.showMessage("Member berhasil dinonaktifkan!");
                 loadMember();
                 memberPanel.clearForm();
             } else {
-                memberPanel.showMessage("Member gagal dihapus!");
+                memberPanel.showMessage("Member gagal dinonaktifkan!");
             }
 
         } catch (SQLException e) {
             memberPanel.showMessage(
-                    "Error menghapus member: " + e.getMessage());
+                    "Error menonaktifkan member: " + e.getMessage());
+        }
+    }
+
+    // Mengaktifkan kembali member
+    public void activateMember(int idMember) {
+        try {
+            boolean success = memberDAO.aktifkanMember(idMember);
+
+            if (success) {
+                memberPanel.showMessage("Member berhasil diaktifkan kembali!");
+                loadMember();
+                memberPanel.clearForm();
+            } else {
+                memberPanel.showMessage("Member gagal diaktifkan!");
+            }
+
+        } catch (SQLException e) {
+            memberPanel.showMessage(
+                    "Error mengaktifkan member: " + e.getMessage());
         }
     }
 }

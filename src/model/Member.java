@@ -8,6 +8,7 @@ public class Member {
     private String noTelepon;
     private String alamat;
     private String tanggalDaftar;
+    private String status;
 
     // Constructor kosong
     public Member() {
@@ -71,6 +72,14 @@ public class Member {
 
     public void setTanggalDaftar(String tanggalDaftar) {
         this.tanggalDaftar = tanggalDaftar;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     @Override

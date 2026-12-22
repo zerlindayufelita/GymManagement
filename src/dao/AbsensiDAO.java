@@ -31,6 +31,7 @@ public class AbsensiDAO {
                 + "JOIN paket_gym pg "
                 + "ON p.id_paket = pg.id_paket "
                 + "WHERE p.status_pembayaran = 'Lunas' "
+                + "AND m.status = 'Aktif' "
                 + "AND CURRENT_DATE BETWEEN "
                 + "mp.tanggal_mulai AND mp.tanggal_berakhir "
                 + "ORDER BY m.nama";
@@ -98,11 +99,15 @@ public class AbsensiDAO {
     // CHECK-IN MEMBER
     public boolean insertAbsensi(int idMemberPaket) {
 
-        String cekSql = "SELECT id_member_paket "
-                + "FROM member_paket "
-                + "WHERE id_member_paket = ? "
+        String cekSql = "SELECT mp.id_member_paket "
+                + "FROM member_paket mp "
+                + "JOIN pembayaran p ON mp.id_pembayaran = p.id_pembayaran "
+                + "JOIN member m ON p.id_member = m.id_member "
+                + "WHERE mp.id_member_paket = ? "
+                + "AND p.status_pembayaran = 'Lunas' "
+                + "AND m.status = 'Aktif' "
                 + "AND CURRENT_DATE BETWEEN "
-                + "tanggal_mulai AND tanggal_berakhir";
+                + "mp.tanggal_mulai AND mp.tanggal_berakhir";
 
         String insertSql = "INSERT INTO absensi "
                 + "(id_member_paket, tanggal_absensi, jam_masuk) "
