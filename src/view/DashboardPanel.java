@@ -14,7 +14,7 @@ public class DashboardPanel extends JPanel {
 
     private static final Color LATAR = new Color(0xF9F9FB);
 
-    private final JLabel[] angka = new JLabel[4];
+    private final JLabel[] angka = new JLabel[5];
     private final DashboardDAO dao = new DashboardDAO();
 
     private final DefaultTableModel modelAktivitas = new DefaultTableModel(
@@ -46,25 +46,20 @@ public class DashboardPanel extends JPanel {
         // Kartu statistik
         String[] judul = {
                 "Total Member",
-                "Member Aktif",
+                "Membership Aktif",
                 "Member Expired",
+                "Belum Berlangganan",
                 "Pendapatan Bulan Ini"
         };
 
-        int[] warna = {
-                0xD1E2FB,
-                0xD8F7EA,
-                0xF6CECF,
-                0xE4D9FB
-        };
+        int[] warna = { 0xD1E2FB, 0xD8F7EA, 0xF6CECF, 0xFDEFC8, 0xE4D9FB };
 
-        JPanel kartu = new JPanel(new GridLayout(1, 4, 16, 0));
+        JPanel kartu = new JPanel(new GridLayout(1, 5, 12, 0));
         kartu.setOpaque(false);
 
-        for (int i = 0; i < 4; i++) {
-            angka[i] = label("-", Font.BOLD, 25);
-            kartu.add(buatKartu(
-                    judul[i], angka[i], new Color(warna[i])));
+        for (int i = 0; i < 5; i++) {
+            angka[i] = label("-", Font.BOLD, 22);
+            kartu.add(buatKartu(judul[i], angka[i], new Color(warna[i])));
         }
 
         // Bagian grafik dan aktivitas
@@ -109,11 +104,12 @@ public class DashboardPanel extends JPanel {
             angka[0].setText(String.valueOf(data[0]));
             angka[1].setText(String.valueOf(data[1]));
             angka[2].setText(String.valueOf(data[2]));
+            angka[3].setText(String.valueOf(data[3]));
 
             NumberFormat rupiah = NumberFormat.getCurrencyInstance(
                     new Locale("id", "ID"));
 
-            angka[3].setText(rupiah.format(data[3]));
+            angka[4].setText(rupiah.format(data[4]));
 
             // Mengambil data grafik
             grafik.setData(dao.getPendapatan6Bulan());

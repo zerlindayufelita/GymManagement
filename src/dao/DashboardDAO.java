@@ -15,36 +15,49 @@ import java.util.Map;
 
 public class DashboardDAO {
 
+    // Syarat: member punya membership yang berlaku hari ini
+    private static final String MEMBERSHIP_BERLAKU = "EXISTS ("
+            + "SELECT 1 FROM member_paket mp "
+            + "JOIN pembayaran p ON mp.id_pembayaran = p.id_pembayaran "
+            + "WHERE p.id_member = m.id_member "
+            + "AND p.status_pembayaran = 'Lunas' "
+            + "AND CURRENT_DATE BETWEEN mp.tanggal_mulai AND mp.tanggal_berakhir)";
+
+    // Syarat: member pernah punya membership (kapan pun)
+    private static final String PERNAH_MEMBERSHIP = "EXISTS ("
+            + "SELECT 1 FROM member_paket mp "
+            + "JOIN pembayaran p ON mp.id_pembayaran = p.id_pembayaran "
+            + "WHERE p.id_member = m.id_member "
+            + "AND p.status_pembayaran = 'Lunas')";
+
     // Mengambil ringkasan Dashboard
     // Urutan: total member, member aktif, member expired, pendapatan bulan ini
+    // Urutan: total member, membership aktif, expired,
+    // belum berlangganan, pendapatan bulan ini
     public long[] getRingkasan() throws SQLException {
 
         String sql = "SELECT "
-                + "(SELECT COUNT(*) FROM member), "
-
+                // 1. Total member (status Aktif)
                 + "(SELECT COUNT(*) FROM member m "
-                + "WHERE EXISTS ("
-                + "SELECT 1 FROM member_paket mp "
-                + "JOIN pembayaran p ON mp.id_pembayaran = p.id_pembayaran "
-                + "WHERE p.id_member = m.id_member "
-                + "AND mp.tanggal_mulai <= CURRENT_DATE "
-                + "AND mp.tanggal_berakhir >= CURRENT_DATE"
-                + ")), "
+                + "WHERE m.status = 'Aktif'), "
 
+                // 2. Membership aktif
                 + "(SELECT COUNT(*) FROM member m "
-                + "WHERE EXISTS ("
-                + "SELECT 1 FROM member_paket mp "
-                + "JOIN pembayaran p ON mp.id_pembayaran = p.id_pembayaran "
-                + "WHERE p.id_member = m.id_member "
-                + "AND mp.tanggal_berakhir < CURRENT_DATE"
-                + ") AND NOT EXISTS ("
-                + "SELECT 1 FROM member_paket mp "
-                + "JOIN pembayaran p ON mp.id_pembayaran = p.id_pembayaran "
-                + "WHERE p.id_member = m.id_member "
-                + "AND mp.tanggal_mulai <= CURRENT_DATE "
-                + "AND mp.tanggal_berakhir >= CURRENT_DATE"
-                + ")), "
+                + "WHERE m.status = 'Aktif' AND "
+                + MEMBERSHIP_BERLAKU + "), "
 
+                // 3. Expired: pernah berlangganan, tapi tidak ada yang berlaku
+                + "(SELECT COUNT(*) FROM member m "
+                + "WHERE m.status = 'Aktif' AND "
+                + PERNAH_MEMBERSHIP + " AND NOT "
+                + MEMBERSHIP_BERLAKU + "), "
+
+                // 4. Belum berlangganan
+                + "(SELECT COUNT(*) FROM member m "
+                + "WHERE m.status = 'Aktif' AND NOT "
+                + PERNAH_MEMBERSHIP + "), "
+
+                // 5. Pendapatan bulan ini
                 + "(SELECT COALESCE(SUM(jumlah_bayar), 0) "
                 + "FROM pembayaran "
                 + "WHERE status_pembayaran = 'Lunas' "
@@ -57,15 +70,13 @@ public class DashboardDAO {
 
             if (rs.next()) {
                 return new long[] {
-                        rs.getLong(1),
-                        rs.getLong(2),
-                        rs.getLong(3),
-                        rs.getLong(4)
+                        rs.getLong(1), rs.getLong(2), rs.getLong(3),
+                        rs.getLong(4), rs.getLong(5)
                 };
             }
         }
 
-        return new long[] { 0, 0, 0, 0 };
+        return new long[] { 0, 0, 0, 0, 0 };
     }
 
     // Mengambil pendapatan 6 bulan terakhir

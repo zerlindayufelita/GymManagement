@@ -30,6 +30,25 @@ public class MemberController {
         }
     }
 
+    // Mencari member
+    public void searchMember(String keyword) {
+        try {
+            List<Member> hasil;
+
+            if (keyword.isEmpty()) {
+                hasil = memberDAO.getAllMember();
+            } else {
+                hasil = memberDAO.searchMember(keyword);
+            }
+
+            memberPanel.displayMember(hasil);
+
+        } catch (SQLException e) {
+            memberPanel.showMessage(
+                    "Gagal mencari member: " + e.getMessage());
+        }
+    }
+
     // Menambahkan member
     public void addMember(Member member) {
         try {

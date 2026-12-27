@@ -15,6 +15,7 @@ public class MemberPanel extends JPanel {
     private JComboBox<String> cmbJenisKelamin;
     private JTextField txtNoTelepon;
     private JTextField txtAlamat;
+    private JTextField txtCari;
 
     private JTable tableMember;
     private DefaultTableModel tableModel;
@@ -24,6 +25,8 @@ public class MemberPanel extends JPanel {
     private JButton btnNonaktifkan;
     private JButton btnAktifkan;
     private JButton btnClear;
+    private JButton btnCari;
+    private JButton btnReset;
 
     private MemberController memberController;
 
@@ -112,6 +115,21 @@ public class MemberPanel extends JPanel {
         scrollPane.setBorder(
                 BorderFactory.createTitledBorder("Data Member"));
 
+        // Panel pencarian
+        JPanel panelCari = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        panelCari.setBackground(Color.WHITE);
+
+        txtCari = new JTextField(25);
+        btnCari = new JButton("Cari");
+        btnReset = new JButton("Reset");
+
+        panelCari.add(new JLabel("Cari (nama / no telepon / ID):"));
+        panelCari.add(txtCari);
+        panelCari.add(btnCari);
+        panelCari.add(btnReset);
+
+        panelUtama.add(panelCari);
+
         panelUtama.add(scrollPane);
 
         add(panelUtama, BorderLayout.CENTER);
@@ -120,6 +138,10 @@ public class MemberPanel extends JPanel {
         memberController = new MemberController(this);
 
         // Event tombol
+
+        btnCari.addActionListener(e -> cariMember());
+        txtCari.addActionListener(e -> cariMember()); // tekan Enter di kotak cari
+        btnReset.addActionListener(e -> resetPencarian());
         btnTambah.addActionListener(e -> tambahMember());
 
         btnEdit.addActionListener(e -> editMember());
@@ -141,23 +163,65 @@ public class MemberPanel extends JPanel {
         memberController.loadMember();
     }
 
+    // VALIDASI INPUT
+    private boolean validasiInput() {
+
+        String nama = txtNama.getText().trim();
+        String noTelepon = txtNoTelepon.getText().trim();
+        String alamat = txtAlamat.getText().trim();
+
+        // 1. Nama: tidak kosong, minimal 3 karakter
+        if (nama.length() < 3) {
+            showMessage("Nama minimal 3 huruf.");
+            txtNama.requestFocusInWindow();
+            return false;
+        }
+
+        // 2. Nama: hanya huruf, spasi, titik, atau apostrof
+        if (!nama.matches("[\\p{L} .']+")) {
+            showMessage("Nama hanya boleh berisi huruf, tidak boleh ada angka.");
+            txtNama.requestFocusInWindow();
+            return false;
+        }
+
+        // 3. Nomor telepon: kosong
+        if (noTelepon.isEmpty()) {
+            showMessage("Nomor telepon wajib diisi.");
+            txtNoTelepon.requestFocusInWindow();
+            return false;
+        }
+
+        // 4. Nomor telepon: 08 + 8 sampai 11 angka (total 10-13 digit)
+        if (!noTelepon.matches("08\\d{8,11}")) {
+            showMessage("Nomor telepon harus 10-13 angka dan diawali 08.\n"
+                    + "Contoh: 081234567890");
+            txtNoTelepon.requestFocusInWindow();
+            return false;
+        }
+
+        // 5. Alamat
+        if (alamat.isEmpty()) {
+            showMessage("Alamat wajib diisi.");
+            txtAlamat.requestFocusInWindow();
+            return false;
+        }
+
+        return true;
+    }
+
     // Tambah member
     private void tambahMember() {
 
-        if (txtNama.getText().trim().isEmpty()
-                || txtNoTelepon.getText().trim().isEmpty()
-                || txtAlamat.getText().trim().isEmpty()) {
-
-            showMessage("Semua data harus diisi!");
+        if (!validasiInput()) {
             return;
         }
 
         Member member = new Member(
                 0,
-                txtNama.getText(),
+                txtNama.getText().trim(),
                 cmbJenisKelamin.getSelectedItem().toString(),
-                txtNoTelepon.getText(),
-                txtAlamat.getText(),
+                txtNoTelepon.getText().trim(),
+                txtAlamat.getText().trim(),
                 LocalDate.now().toString());
 
         memberController.addMember(member);
@@ -173,11 +237,7 @@ public class MemberPanel extends JPanel {
             return;
         }
 
-        if (txtNama.getText().trim().isEmpty()
-                || txtNoTelepon.getText().trim().isEmpty()
-                || txtAlamat.getText().trim().isEmpty()) {
-
-            showMessage("Semua data harus diisi!");
+        if (!validasiInput()) {
             return;
         }
 
@@ -238,6 +298,17 @@ public class MemberPanel extends JPanel {
 
             tableModel.addRow(row);
         }
+    }
+
+    // Mencari member
+    private void cariMember() {
+        memberController.searchMember(txtCari.getText().trim());
+    }
+
+    // Mengembalikan tabel ke semua data
+    private void resetPencarian() {
+        txtCari.setText("");
+        memberController.loadMember();
     }
 
     // Membersihkan form

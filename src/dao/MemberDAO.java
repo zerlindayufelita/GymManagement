@@ -102,6 +102,35 @@ public class MemberDAO {
         return listMember;
     }
 
+    // SEARCH: cari member berdasarkan nama, no telepon, atau ID
+    public List<Member> searchMember(String keyword) throws SQLException {
+
+        List<Member> listMember = new ArrayList<>();
+
+        String sql = "SELECT * FROM member "
+                + "WHERE nama LIKE ? "
+                + "OR no_telepon LIKE ? "
+                + "OR CAST(id_member AS CHAR) LIKE ? "
+                + "ORDER BY id_member";
+
+        String pola = "%" + keyword + "%";
+
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, pola);
+            stmt.setString(2, pola);
+            stmt.setString(3, pola);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    listMember.add(mapMember(rs));
+                }
+            }
+        }
+        return listMember;
+    }
+
     public boolean nonaktifkanMember(int idMember) throws SQLException {
         String sql = "UPDATE member SET status = 'Nonaktif' WHERE id_member = ?";
         try (Connection conn = DBConnection.getConnection();
