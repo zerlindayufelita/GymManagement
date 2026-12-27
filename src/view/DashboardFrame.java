@@ -1,4 +1,3 @@
-
 package view;
 
 import javax.swing.*;
@@ -12,11 +11,12 @@ public class DashboardFrame extends JFrame {
         private JPanel contentPanel;
         private PembayaranPanel pembayaranPanel;
         private AbsensiPanel absensiPanel;
+        private DashboardPanel dashboardPanel;
 
         public DashboardFrame(String username) {
 
                 setTitle("Gym Management - Dashboard");
-                setSize(1000, 600);
+                setSize(1200, 800);
                 setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
                 setLocationRelativeTo(null);
 
@@ -43,9 +43,8 @@ public class DashboardFrame extends JFrame {
                 cardLayout = new CardLayout();
                 contentPanel = new JPanel(cardLayout);
 
-                contentPanel.add(
-                                createPage("Selamat Datang, " + username + "!"),
-                                "Dashboard");
+                dashboardPanel = new DashboardPanel(username);
+                contentPanel.add(dashboardPanel, "Dashboard");
                 contentPanel.add(new MemberPanel(), "Member");
                 contentPanel.add(new PaketPanel(), "Paket");
 
@@ -93,23 +92,10 @@ public class DashboardFrame extends JFrame {
                 add(contentPanel, BorderLayout.CENTER);
         }
 
-        private JPanel createPage(String title) {
-
-                JPanel panel = new JPanel(new BorderLayout());
-
-                JLabel label = new JLabel(
-                                title,
-                                SwingConstants.CENTER);
-
-                label.setFont(new Font("Arial", Font.BOLD, 24));
-
-                panel.add(label, BorderLayout.CENTER);
-
-                return panel;
-        }
-
         private void showPage(String page) {
-                if (page.equals("Pembayaran")) {
+                if (page.equals("Dashboard")) {
+                        dashboardPanel.refreshData();
+                } else if (page.equals("Pembayaran")) {
                         pembayaranPanel.refreshData();
                 } else if (page.equals("Absensi")) {
                         absensiPanel.refreshData();
