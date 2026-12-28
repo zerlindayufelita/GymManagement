@@ -12,6 +12,17 @@ import model.Member;
 
 public class MemberDAO {
 
+    // Query dasar: member + tanggal berakhir terjauh dari membership lunas
+    private static final String SELECT_MEMBER = "SELECT m.*, b.berlaku_sampai "
+            + "FROM member m "
+            + "LEFT JOIN ("
+            + "SELECT p.id_member, MAX(mp.tanggal_berakhir) AS berlaku_sampai "
+            + "FROM member_paket mp "
+            + "JOIN pembayaran p ON mp.id_pembayaran = p.id_pembayaran "
+            + "WHERE p.status_pembayaran = 'Lunas' "
+            + "GROUP BY p.id_member"
+            + ") b ON b.id_member = m.id_member ";
+
     // CREATE: Menambahkan member baru
     public boolean insertMember(Member member) throws SQLException {
 
@@ -65,6 +76,7 @@ public class MemberDAO {
                 rs.getString("alamat"),
                 rs.getString("tanggal_daftar"));
         member.setStatus(rs.getString("status"));
+        member.setMasaBerlaku(rs.getString("berlaku_sampai"));
         return member;
     }
 
@@ -72,7 +84,7 @@ public class MemberDAO {
     public List<Member> getAllMember() throws SQLException {
 
         List<Member> listMember = new ArrayList<>();
-        String sql = "SELECT * FROM member";
+        String sql = SELECT_MEMBER + "ORDER BY m.id_member";
 
         try (Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql);
@@ -89,7 +101,7 @@ public class MemberDAO {
     public List<Member> getMemberAktif() throws SQLException {
 
         List<Member> listMember = new ArrayList<>();
-        String sql = "SELECT * FROM member WHERE status = 'Aktif'";
+        String sql = SELECT_MEMBER + "WHERE m.status = 'Aktif' ORDER BY m.id_member";
 
         try (Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql);
@@ -107,11 +119,11 @@ public class MemberDAO {
 
         List<Member> listMember = new ArrayList<>();
 
-        String sql = "SELECT * FROM member "
-                + "WHERE nama LIKE ? "
-                + "OR no_telepon LIKE ? "
-                + "OR CAST(id_member AS CHAR) LIKE ? "
-                + "ORDER BY id_member";
+        String sql = SELECT_MEMBER
+                + "WHERE m.nama LIKE ? "
+                + "OR m.no_telepon LIKE ? "
+                + "OR CAST(m.id_member AS CHAR) LIKE ? "
+                + "ORDER BY m.id_member";
 
         String pola = "%" + keyword + "%";
 

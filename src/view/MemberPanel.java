@@ -99,7 +99,8 @@ public class MemberPanel extends JPanel {
                 "No Telepon",
                 "Alamat",
                 "Tanggal Daftar",
-                "Status"
+                "Status",
+                "Berlaku sampai"
         };
 
         tableModel = new DefaultTableModel(kolom, 0) {
@@ -293,11 +294,27 @@ public class MemberPanel extends JPanel {
                     member.getNoTelepon(),
                     member.getAlamat(),
                     member.getTanggalDaftar(),
-                    member.getStatus()
+                    member.getStatus(),
+                    formatMasaBerlaku(member.getMasaBerlaku())
             };
 
             tableModel.addRow(row);
         }
+    }
+
+    // Menampilkan "-" kalau belum pernah berlangganan,
+    // dan tanda Expired kalau tanggalnya sudah lewat
+    private String formatMasaBerlaku(String tanggal) {
+
+        if (tanggal == null) {
+            return "-";
+        }
+
+        if (LocalDate.parse(tanggal).isBefore(LocalDate.now())) {
+            return tanggal + " (Expired)";
+        }
+
+        return tanggal;
     }
 
     // Mencari member

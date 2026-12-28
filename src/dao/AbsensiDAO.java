@@ -139,6 +139,34 @@ public class AbsensiDAO {
         }
     }
 
+    // Cek apakah member (pemilik membership ini) sudah check-in hari ini
+    public boolean sudahCheckInHariIni(int idMemberPaket) {
+
+        String sql = "SELECT 1 FROM absensi a "
+                + "JOIN member_paket mp ON a.id_member_paket = mp.id_member_paket "
+                + "JOIN pembayaran p ON mp.id_pembayaran = p.id_pembayaran "
+                + "WHERE a.tanggal_absensi = CURRENT_DATE "
+                + "AND p.id_member = ("
+                + "SELECT p2.id_member FROM member_paket mp2 "
+                + "JOIN pembayaran p2 ON mp2.id_pembayaran = p2.id_pembayaran "
+                + "WHERE mp2.id_member_paket = ?) "
+                + "LIMIT 1";
+
+        try (Connection conn = getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, idMemberPaket);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return true; // kalau gagal cek, lebih aman menolak
+        }
+    }
+
     // HAPUS ABSENSI
     public boolean deleteAbsensi(int idAbsensi) {
 

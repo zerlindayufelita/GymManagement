@@ -8,6 +8,7 @@ import java.util.List;
 import model.Absensi;
 import model.MembershipOption;
 import controller.AbsensiController;
+import dao.AbsensiDAO;
 
 public class AbsensiPanel extends JPanel {
 
@@ -157,6 +158,13 @@ public class AbsensiPanel extends JPanel {
                     this,
                     "Tidak ada membership aktif yang tersedia!");
 
+            return;
+
+        }
+        AbsensiDAO dao = new AbsensiDAO();
+        if (dao.sudahCheckInHariIni(membership.getIdMemberPaket())) {
+            JOptionPane.showMessageDialog(this,
+                    membership.getNamaMember() + " sudah check-in hari ini.");
             return;
         }
 
