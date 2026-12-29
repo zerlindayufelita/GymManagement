@@ -6,6 +6,8 @@ public class Pembayaran {
     private int idPembayaran;
     private int idMember;
     private int idPaket;
+    private String namaMember;
+    private String namaPaket;
     private Date tanggalPembayaran;
     private double jumlahBayar;
     private String metodePembayaran;
@@ -35,6 +37,14 @@ public class Pembayaran {
         return idPaket;
     }
 
+    public String getNamaMember() {
+        return namaMember;
+    }
+
+    public String getNamaPaket() {
+        return namaPaket;
+    }
+
     public Date getTanggalPembayaran() {
         return tanggalPembayaran;
     }
@@ -49,5 +59,13 @@ public class Pembayaran {
 
     public String getStatusPembayaran() {
         return statusPembayaran;
+    }
+
+    public void setNamaMember(String namaMember) {
+        this.namaMember = namaMember;
+    }
+
+    public void setNamaPaket(String namaPaket) {
+        this.namaPaket = namaPaket;
     }
 }

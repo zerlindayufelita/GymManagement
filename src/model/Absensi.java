@@ -48,4 +48,5 @@ public class Absensi {
     public Time getJamMasuk() {
         return jamMasuk;
     }
+
 }

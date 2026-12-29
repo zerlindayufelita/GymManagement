@@ -18,22 +18,30 @@ public class PembayaranDAO {
     public List<Pembayaran> getAllPembayaran() {
         List<Pembayaran> data = new ArrayList<>();
 
-        String sql = "SELECT * FROM pembayaran "
-                + "ORDER BY id_pembayaran DESC";
+        String sql = "SELECT p.*, m.nama AS nama_member, pg.nama_paket "
+                + "FROM pembayaran p "
+                + "JOIN member m ON p.id_member = m.id_member "
+                + "JOIN paket_gym pg ON p.id_paket = pg.id_paket "
+                + "ORDER BY p.id_pembayaran DESC";
 
         try (Connection conn = getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql);
                 ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                data.add(new Pembayaran(
+                Pembayaran p = new Pembayaran(
                         rs.getInt("id_pembayaran"),
                         rs.getInt("id_member"),
                         rs.getInt("id_paket"),
                         rs.getDate("tanggal_pembayaran"),
                         rs.getDouble("jumlah_bayar"),
                         rs.getString("metode_pembayaran"),
-                        rs.getString("status_pembayaran")));
+                        rs.getString("status_pembayaran"));
+
+                p.setNamaMember(rs.getString("nama_member"));
+                p.setNamaPaket(rs.getString("nama_paket"));
+
+                data.add(p);
             }
 
         } catch (SQLException e) {

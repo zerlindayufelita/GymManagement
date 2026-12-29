@@ -13,8 +13,10 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.sql.Date;
 import java.sql.SQLException;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 
 public class PembayaranPanel extends JPanel {
 
@@ -54,14 +56,15 @@ public class PembayaranPanel extends JPanel {
 
         String[] kolom = {
                 "ID Pembayaran",
-                "ID Member",
-                "ID Paket",
+                "Nama Member",
+                "Nama Paket",
                 "Tanggal Pembayaran",
                 "Jumlah Bayar",
                 "Metode Pembayaran",
-                "Status"
+                "Status",
+                "ID Member",
+                "ID Paket"
         };
-
         modelTabel = new DefaultTableModel(kolom, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -70,6 +73,8 @@ public class PembayaranPanel extends JPanel {
         };
 
         tabelPembayaran = new JTable(modelTabel);
+        tabelPembayaran.removeColumn(tabelPembayaran.getColumnModel().getColumn(8));
+        tabelPembayaran.removeColumn(tabelPembayaran.getColumnModel().getColumn(7));
         tabelPembayaran.setSelectionMode(
                 ListSelectionModel.SINGLE_SELECTION);
 
@@ -230,12 +235,8 @@ public class PembayaranPanel extends JPanel {
 
         GymPackage paket = (GymPackage) cmbPaket.getSelectedItem();
 
-        if (paket != null) {
-            txtJumlah.setText(
-                    String.valueOf(paket.getHarga()));
-        } else {
-            txtJumlah.setText("");
-        }
+        NumberFormat rupiah = NumberFormat.getCurrencyInstance(
+                Locale.of("id", "ID"));
     }
 
     // MENAMPILKAN DATA PEMBAYARAN
@@ -245,15 +246,21 @@ public class PembayaranPanel extends JPanel {
 
         List<Pembayaran> data = pembayaranDAO.getAllPembayaran();
 
+        NumberFormat rupiah = NumberFormat.getCurrencyInstance(
+                Locale.of("id", "ID"));
+        rupiah.setMaximumFractionDigits(0);
+
         for (Pembayaran p : data) {
             modelTabel.addRow(new Object[] {
                     p.getIdPembayaran(),
-                    p.getIdMember(),
-                    p.getIdPaket(),
+                    p.getNamaMember(),
+                    p.getNamaPaket(),
                     p.getTanggalPembayaran(),
-                    p.getJumlahBayar(),
+                    rupiah.format(p.getJumlahBayar()),
                     p.getMetodePembayaran(),
-                    p.getStatusPembayaran()
+                    p.getStatusPembayaran(),
+                    p.getIdMember(),
+                    p.getIdPaket()
             });
         }
     }
@@ -321,10 +328,10 @@ public class PembayaranPanel extends JPanel {
         int row = tabelPembayaran.getSelectedRow();
 
         int idMember = Integer.parseInt(
-                modelTabel.getValueAt(row, 1).toString());
+                modelTabel.getValueAt(row, 7).toString());
 
         int idPaket = Integer.parseInt(
-                modelTabel.getValueAt(row, 2).toString());
+                modelTabel.getValueAt(row, 8).toString());
 
         for (int i = 0; i < cmbMember.getItemCount(); i++) {
             if (cmbMember.getItemAt(i).getIdMember() == idMember) {
