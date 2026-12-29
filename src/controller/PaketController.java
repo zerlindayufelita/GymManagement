@@ -1,4 +1,3 @@
-
 package controller;
 
 import java.sql.SQLException;
@@ -21,80 +20,85 @@ public class PaketController {
     }
 
     public void loadPaket() {
-
         try {
             List<GymPackage> listPaket = paketDAO.getAllPaket();
-
             paketPanel.displayPaket(listPaket);
 
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    paketPanel,
+            JOptionPane.showMessageDialog(paketPanel,
                     "Gagal memuat data paket: " + e.getMessage());
         }
     }
 
     public void addPaket(GymPackage paket) {
-
         try {
-            boolean berhasil = paketDAO.insertPaket(paket);
-
-            if (berhasil) {
-                JOptionPane.showMessageDialog(
-                        paketPanel,
+            if (paketDAO.insertPaket(paket)) {
+                JOptionPane.showMessageDialog(paketPanel,
                         "Paket berhasil ditambahkan!");
-
                 loadPaket();
                 paketPanel.clearForm();
+            } else {
+                JOptionPane.showMessageDialog(paketPanel,
+                        "Paket gagal ditambahkan!");
             }
 
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    paketPanel,
+            JOptionPane.showMessageDialog(paketPanel,
                     "Gagal menambahkan paket: " + e.getMessage());
         }
     }
 
     public void editPaket(GymPackage paket) {
-
         try {
-            boolean berhasil = paketDAO.updatePaket(paket);
-
-            if (berhasil) {
-                JOptionPane.showMessageDialog(
-                        paketPanel,
+            if (paketDAO.updatePaket(paket)) {
+                JOptionPane.showMessageDialog(paketPanel,
                         "Paket berhasil diperbarui!");
-
                 loadPaket();
                 paketPanel.clearForm();
+            } else {
+                JOptionPane.showMessageDialog(paketPanel,
+                        "Paket gagal diperbarui!");
             }
 
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    paketPanel,
+            JOptionPane.showMessageDialog(paketPanel,
                     "Gagal mengedit paket: " + e.getMessage());
         }
     }
 
-    public void removePaket(int idPaket) {
-
+    public void deactivatePaket(int idPaket) {
         try {
-            boolean berhasil = paketDAO.deletePaket(idPaket);
-
-            if (berhasil) {
-                JOptionPane.showMessageDialog(
-                        paketPanel,
-                        "Paket berhasil dihapus!");
-
+            if (paketDAO.nonaktifkanPaket(idPaket)) {
+                JOptionPane.showMessageDialog(paketPanel,
+                        "Paket berhasil dinonaktifkan!");
                 loadPaket();
                 paketPanel.clearForm();
+            } else {
+                JOptionPane.showMessageDialog(paketPanel,
+                        "Paket gagal dinonaktifkan!");
             }
 
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    paketPanel,
-                    "Gagal menghapus paket: " + e.getMessage());
+            JOptionPane.showMessageDialog(paketPanel,
+                    "Gagal menonaktifkan paket: " + e.getMessage());
         }
     }
 
+    public void activatePaket(int idPaket) {
+        try {
+            if (paketDAO.aktifkanPaket(idPaket)) {
+                JOptionPane.showMessageDialog(paketPanel,
+                        "Paket berhasil diaktifkan kembali!");
+                loadPaket();
+                paketPanel.clearForm();
+            } else {
+                JOptionPane.showMessageDialog(paketPanel,
+                        "Paket gagal diaktifkan!");
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(paketPanel,
+                    "Gagal mengaktifkan paket: " + e.getMessage());
+        }
+    }
 }

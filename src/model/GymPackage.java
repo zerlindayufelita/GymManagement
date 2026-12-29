@@ -7,6 +7,7 @@ public class GymPackage {
     private int durasi;
     private double harga;
     private String deskripsi;
+    private String status;
 
     // Constructor
     public GymPackage(int idPaket, String namaPaket, int durasi,
@@ -39,6 +40,10 @@ public class GymPackage {
         return deskripsi;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
     // Setter
     public void setIdPaket(int idPaket) {
         this.idPaket = idPaket;
@@ -58,5 +63,9 @@ public class GymPackage {
 
     public void setDeskripsi(String deskripsi) {
         this.deskripsi = deskripsi;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }

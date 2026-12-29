@@ -199,6 +199,7 @@ public class PembayaranPanel extends JPanel {
 
         try {
             cmbMember.removeAllItems();
+
             cmbPaket.removeAllItems();
 
             List<Member> listMember = memberDAO.getMemberAktif();
@@ -207,7 +208,7 @@ public class PembayaranPanel extends JPanel {
                 cmbMember.addItem(m);
             }
 
-            List<GymPackage> listPaket = paketDAO.getAllPaket();
+            List<GymPackage> listPaket = paketDAO.getPaketAktif();
 
             for (GymPackage p : listPaket) {
                 cmbPaket.addItem(p);

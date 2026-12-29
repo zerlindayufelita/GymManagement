@@ -1,4 +1,3 @@
-
 package view;
 
 import javax.swing.*;
@@ -22,7 +21,8 @@ public class PaketPanel extends JPanel {
 
     private JButton btnTambah;
     private JButton btnEdit;
-    private JButton btnHapus;
+    private JButton btnNonaktifkan;
+    private JButton btnAktifkan;
     private JButton btnClear;
 
     private PaketController paketController;
@@ -32,7 +32,7 @@ public class PaketPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        // Membuat form input
+        // Form input
         JPanel formPanel = new JPanel(new GridLayout(0, 2, 8, 8));
 
         txtNamaPaket = new JTextField();
@@ -54,17 +54,19 @@ public class PaketPanel extends JPanel {
         formPanel.add(new JLabel("Deskripsi"));
         formPanel.add(new JScrollPane(txtDeskripsi));
 
-        // Membuat tombol
+        // Tombol
         btnTambah = new JButton("Tambah");
         btnEdit = new JButton("Edit");
-        btnHapus = new JButton("Hapus");
+        btnNonaktifkan = new JButton("Nonaktifkan");
+        btnAktifkan = new JButton("Aktifkan");
         btnClear = new JButton("Clear");
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         buttonPanel.add(btnTambah);
         buttonPanel.add(btnEdit);
-        buttonPanel.add(btnHapus);
+        buttonPanel.add(btnNonaktifkan);
+        buttonPanel.add(btnAktifkan);
         buttonPanel.add(btnClear);
 
         JPanel topPanel = new JPanel(new BorderLayout(5, 5));
@@ -73,9 +75,10 @@ public class PaketPanel extends JPanel {
 
         add(topPanel, BorderLayout.NORTH);
 
-        // Membuat tabel
+        // Tabel
         String[] columns = {
-                "ID Paket", "Nama Paket", "Durasi (Bulan)", "Harga", "Deskripsi"
+                "ID Paket", "Nama Paket", "Durasi (Bulan)",
+                "Harga", "Deskripsi", "Status"
         };
 
         tableModel = new DefaultTableModel(columns, 0) {
@@ -90,58 +93,90 @@ public class PaketPanel extends JPanel {
 
         add(new JScrollPane(tablePaket), BorderLayout.CENTER);
 
-        // Menghubungkan View dengan Controller
+        // Controller
         paketController = new PaketController(this);
 
-        // Memasang event tombol
+        // Event tombol
         btnTambah.addActionListener(e -> tambahPaket());
         btnEdit.addActionListener(e -> editPaket());
-        btnHapus.addActionListener(e -> hapusPaket());
+        btnNonaktifkan.addActionListener(e -> nonaktifkanPaket());
+        btnAktifkan.addActionListener(e -> aktifkanPaket());
         btnClear.addActionListener(e -> clearForm());
 
-        // Event ketika baris tabel dipilih
+        // Event pilih baris
         tablePaket.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 pilihPaket();
             }
         });
 
-        // Memuat data dari database
         paketController.loadPaket();
+    }
+
+    // VALIDASI INPUT
+    private boolean validasiInput() {
+
+        String nama = txtNamaPaket.getText().trim();
+        String durasiText = txtDurasi.getText().trim();
+        String hargaText = txtHarga.getText().trim();
+
+        if (nama.isEmpty()) {
+            showMessage("Nama paket wajib diisi.");
+            txtNamaPaket.requestFocusInWindow();
+            return false;
+        }
+
+        if (nama.length() > 50) {
+            showMessage("Nama paket maksimal 50 karakter.");
+            txtNamaPaket.requestFocusInWindow();
+            return false;
+        }
+
+        if (!durasiText.matches("\\d+")) {
+            showMessage("Durasi harus berupa angka bulat, contoh: 3");
+            txtDurasi.requestFocusInWindow();
+            return false;
+        }
+
+        int durasi = Integer.parseInt(durasiText);
+        if (durasi < 1 || durasi > 36) {
+            showMessage("Durasi harus antara 1 sampai 36 bulan.");
+            txtDurasi.requestFocusInWindow();
+            return false;
+        }
+
+        double harga;
+        try {
+            harga = parseHarga(hargaText);
+        } catch (NumberFormatException e) {
+            showMessage("Harga harus berupa angka, contoh: 150000");
+            txtHarga.requestFocusInWindow();
+            return false;
+        }
+
+        if (harga <= 0) {
+            showMessage("Harga harus lebih dari 0.");
+            txtHarga.requestFocusInWindow();
+            return false;
+        }
+
+        return true;
     }
 
     private void tambahPaket() {
 
-        try {
-            String nama = txtNamaPaket.getText().trim();
-            String durasiText = txtDurasi.getText().trim();
-            String hargaText = txtHarga.getText().trim();
-            String deskripsi = txtDeskripsi.getText().trim();
-
-            if (nama.isEmpty() || durasiText.isEmpty()
-                    || hargaText.isEmpty()) {
-
-                showMessage("Nama, durasi, dan harga wajib diisi!");
-                return;
-            }
-
-            int durasi = Integer.parseInt(durasiText);
-            double harga = parseHarga(hargaText);
-
-            if (durasi <= 0 || harga <= 0) {
-                showMessage("Durasi dan harga harus lebih dari 0!");
-                return;
-            }
-
-            GymPackage paket = new GymPackage(
-                    0, nama, durasi, harga, deskripsi);
-
-            paketController.addPaket(paket);
-
-        } catch (NumberFormatException e) {
-            showMessage("Durasi harus berupa angka bulat dan harga harus berupa angka!");
+        if (!validasiInput()) {
+            return;
         }
 
+        GymPackage paket = new GymPackage(
+                0,
+                txtNamaPaket.getText().trim(),
+                Integer.parseInt(txtDurasi.getText().trim()),
+                parseHarga(txtHarga.getText().trim()),
+                txtDeskripsi.getText().trim());
+
+        paketController.addPaket(paket);
     }
 
     private void editPaket() {
@@ -153,59 +188,67 @@ public class PaketPanel extends JPanel {
             return;
         }
 
-        try {
-            int idPaket = (int) tableModel.getValueAt(selectedRow, 0);
-
-            String nama = txtNamaPaket.getText().trim();
-            String durasiText = txtDurasi.getText().trim();
-            String hargaText = txtHarga.getText().trim();
-            String deskripsi = txtDeskripsi.getText().trim();
-
-            if (nama.isEmpty() || durasiText.isEmpty()
-                    || hargaText.isEmpty()) {
-                showMessage("Nama, durasi, dan harga wajib diisi!");
-                return;
-            }
-
-            int durasi = Integer.parseInt(durasiText);
-            double harga = parseHarga(hargaText);
-
-            if (durasi <= 0 || harga <= 0) {
-                showMessage("Durasi dan harga harus lebih dari 0!");
-                return;
-            }
-
-            GymPackage paket = new GymPackage(
-                    idPaket, nama, durasi, harga, deskripsi);
-
-            paketController.editPaket(paket);
-
-        } catch (NumberFormatException e) {
-            showMessage("Format durasi atau harga tidak valid!");
+        if (!validasiInput()) {
+            return;
         }
+
+        int idPaket = (int) tableModel.getValueAt(selectedRow, 0);
+
+        GymPackage paket = new GymPackage(
+                idPaket,
+                txtNamaPaket.getText().trim(),
+                Integer.parseInt(txtDurasi.getText().trim()),
+                parseHarga(txtHarga.getText().trim()),
+                txtDeskripsi.getText().trim());
+
+        paketController.editPaket(paket);
     }
 
-    private void hapusPaket() {
+    private void nonaktifkanPaket() {
 
         int selectedRow = tablePaket.getSelectedRow();
 
         if (selectedRow == -1) {
-            showMessage("Pilih paket yang ingin dihapus!");
+            showMessage("Pilih paket yang ingin dinonaktifkan!");
+            return;
+        }
+
+        String status = tableModel.getValueAt(selectedRow, 5).toString();
+        if (status.equals("Nonaktif")) {
+            showMessage("Paket ini sudah nonaktif.");
             return;
         }
 
         int konfirmasi = JOptionPane.showConfirmDialog(
                 this,
-                "Apakah kamu yakin ingin menghapus paket ini?",
-                "Konfirmasi Hapus",
+                "Yakin ingin menonaktifkan paket ini?\n"
+                        + "Riwayat pembayarannya tetap tersimpan.",
+                "Konfirmasi",
                 JOptionPane.YES_NO_OPTION);
 
         if (konfirmasi == JOptionPane.YES_OPTION) {
-
             int idPaket = (int) tableModel.getValueAt(selectedRow, 0);
-
-            paketController.removePaket(idPaket);
+            paketController.deactivatePaket(idPaket);
         }
+    }
+
+    private void aktifkanPaket() {
+
+        int selectedRow = tablePaket.getSelectedRow();
+
+        if (selectedRow == -1) {
+            showMessage("Pilih paket yang ingin diaktifkan!");
+            return;
+        }
+
+        String status = tableModel.getValueAt(selectedRow, 5).toString();
+        if (status.equals("Aktif")) {
+            showMessage("Paket ini sudah aktif.");
+            return;
+        }
+
+        int idPaket = (int) tableModel.getValueAt(selectedRow, 0);
+        paketController.activatePaket(idPaket);
     }
 
     private void pilihPaket() {
@@ -220,11 +263,11 @@ public class PaketPanel extends JPanel {
             txtDurasi.setText(
                     tableModel.getValueAt(selectedRow, 2).toString());
 
-            txtHarga.setText(
-                    tableModel.getValueAt(selectedRow, 3).toString());
+            // Buang "Rp" dan titik, sisakan angkanya saja
+            String hargaTabel = tableModel.getValueAt(selectedRow, 3).toString();
+            txtHarga.setText(hargaTabel.replaceAll("[^0-9]", ""));
 
             Object deskripsi = tableModel.getValueAt(selectedRow, 4);
-
             txtDeskripsi.setText(
                     deskripsi == null ? "" : deskripsi.toString());
         }
@@ -235,7 +278,7 @@ public class PaketPanel extends JPanel {
         tableModel.setRowCount(0);
 
         NumberFormat formatRupiah = NumberFormat.getCurrencyInstance(
-                new Locale("id", "ID"));
+                Locale.of("id", "ID"));
 
         formatRupiah.setMaximumFractionDigits(0);
 
@@ -246,7 +289,8 @@ public class PaketPanel extends JPanel {
                     paket.getNamaPaket(),
                     paket.getDurasi(),
                     formatRupiah.format(paket.getHarga()),
-                    paket.getDeskripsi()
+                    paket.getDeskripsi(),
+                    paket.getStatus()
             };
 
             tableModel.addRow(row);
@@ -280,5 +324,4 @@ public class PaketPanel extends JPanel {
 
         JOptionPane.showMessageDialog(this, message);
     }
-
 }
